@@ -295,6 +295,10 @@ Details:
     <value>Files checked: {0}</value>
   </data>
 
+  <data name="FileRenameProgress_Renaming" xml:space="preserve">
+    <value>Files renamed: {0} / {1}</value>
+  </data>
+
   <data name="DirectorySearchConfirmWindow_Message" xml:space="preserve">
     <value>Select the scope to add.
 

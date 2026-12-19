@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics;
 using System.IO;
 using ScrapRenamer.Views.OverwriteWindow;
+using ScrapRenamer.Views.ProgressWindow;
 
 namespace ScrapRenamer.Views.MainWindow;
 
@@ -89,8 +90,9 @@ class LineContainer {
 		}
 	}
 
-	public void Apply() {
-		var context = new RenameContext(this);
+	// リネーム実行
+	public void Apply(ProgressReport report, CancellationToken ct) {
+		var context = new RenameContext(this, report, ct);
 		context.Apply();
 	}
 
@@ -132,27 +134,33 @@ class LineContainer {
 		readonly Dictionary<string, WorkItem> _beforePathDict = new();
 		readonly Dictionary<string, WorkItem> _afterPathDict = new();
 		readonly LineContainer _owner;
+		readonly ProgressReport _report;
+		readonly CancellationToken _ct;
 
 		OverwriteWindowResult? _lastOverwriteWindowResult;
 
 		IReadOnlyList<Line> Lines => _owner.Lines;
 
 
-		public RenameContext(LineContainer owner) {
+		public RenameContext(LineContainer owner, ProgressReport report, CancellationToken ct) {
 			_owner = owner;
+			_report = report;
+			_ct = ct;
 		}
 
 		public void Apply() {
-			try {
-				Debug.WriteLine("Apply");
-				BuildWorkList();
-				// Chain を片付ける
-				ProcessChain();
-				// 残りは Cycle
-				ProcessCycle();
-			} catch (OperationCanceledException ex) {
-				Debug.Print($"canceled, ex: {ex}");
-			}
+			Debug.WriteLine("Apply");
+			_report.SetFormat(Localization.Strings.Strings.FileRenameProgress_Renaming, 0, 0);
+
+			// リネーム対象の選別
+			BuildWorkList();
+
+			// _workList を処理する
+			// Chain を片付ける
+			_report.SetFormat(Localization.Strings.Strings.FileRenameProgress_Renaming, 0, _workList.Count);
+			ProcessChain();
+			// 残りは Cycle
+			ProcessCycle();
 		}
 
 		void RemoveWorkItem(WorkItem item) {
@@ -172,7 +180,8 @@ class LineContainer {
 				line.Error = "";
 				line.processed = false;
 			}
-			//
+
+			// リスト内で実際に編集を行う対象を _workList に追加する
 			for (int i = 0; i < Lines.Count; i++) {
 				var line = Lines[i];
 				if (line.origPath == line.editedLine) {
@@ -230,6 +239,12 @@ class LineContainer {
 				}
 				string preError = "";
 				for (int j = chainList.Count - 1; 0 <= j; j--) {
+					// キャンセルチェック
+					if (_ct.IsCancellationRequested)
+						throw new OperationCanceledException();
+					// 進捗更新
+					_report.progressCount = _report.progressMax - _workList.Count;
+					// リネーム実行
 					var item = chainList[j];
 					RenameItem(item, ref preError);
 				}
@@ -259,6 +274,12 @@ class LineContainer {
 
 				var last = cycleList[cycleList.Count - 1];
 				cycleList.RemoveAt(cycleList.Count - 1);
+
+				// キャンセルチェック
+				if (_ct.IsCancellationRequested)
+					throw new OperationCanceledException();
+				// 進捗更新
+				_report.progressCount = _report.progressMax - _workList.Count;
 
 				// 工程を2つに分割する
 				// 1. 最初に一時的なパスに変更

@@ -15,7 +15,7 @@
 			<RowDefinition Height="Auto" />
 		</Grid.RowDefinitions>
 
-		<ProgressBar
+		<ProgressBar x:Name="ProgressBar"
 			Grid.Row="0"
 			Width="300"
 			Height="4"

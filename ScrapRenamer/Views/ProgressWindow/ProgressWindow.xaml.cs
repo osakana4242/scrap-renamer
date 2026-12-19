@@ -71,9 +71,17 @@ public sealed partial class ProgressWindow : Window {
 		while (!_task.IsCompleted) {
 			Debug.Print($"Poling...");
 			Title = _report.text;
+			ProgressBar.IsIndeterminate = _report.progressMax == 0;
+			ProgressBar.Value = _report.progressCount;
+			ProgressBar.Maximum = _report.progressMax;
+
 			await Task.Delay(IntervalMsec);
 		}
 		Title = _report.text;
+		ProgressBar.IsIndeterminate = _report.progressMax == 0;
+		ProgressBar.Value = _report.progressCount;
+		ProgressBar.Maximum = _report.progressMax;
+		
 		await Task.Delay(LastDelayMsec);
 		Close();
 	}

@@ -524,11 +524,45 @@ public partial class MainWindow : Window {
 		}
 	}
 
-	internal async void Apply() {
+	// リネーム実行
+	async void Apply() {
 		await SyncTextFromEditorAsync();
 
-		// リネーム実行
-		_lineContainer.Apply();
+		try {
+			var report = new ProgressReport();
+			using var cts = new CancellationTokenSource();
+			var token = cts.Token;
+
+			var task = Task.Run(() => {
+				_lineContainer.Apply(report, token);
+			});
+			await ProgressWindowRoot.Show(this, task, report, cts);
+
+			if (Settings.Instance.sortOnAdd.Value) {
+				_lineContainer.Sort(Settings.Instance.sortType.Value);
+			}
+
+			_editor.SetLines();
+			UpdateVisibility(false);
+			SetState(State.Ready);
+			EditorView.Focus();
+		} catch (OperationCanceledException) {
+			// キャンセルはスルー
+		} catch (Exception ex) {
+			// エラーダイアログ
+			Debug.Print($"ex: {ex}");
+			var resultWnd = new ResultWindow.ResultWindow(string.Format(Localization.Strings.Strings.Error_DirectorySearchFailed, ex.Message)) {
+				Owner = this
+			};
+			resultWnd.ShowDialog();
+		} finally {
+			SetState(State.Ready);
+		}
+
+
+
+
+
 		var lines = _lineContainer.Lines.
 			Select((elem, i) => new {index = i, elem}).
 			Where((elem) => elem.elem.processed).ToList();

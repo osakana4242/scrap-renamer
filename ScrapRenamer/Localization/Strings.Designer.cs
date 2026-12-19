@@ -232,6 +232,12 @@ namespace ScrapRenamer.Localization.Strings {
             }
         }
 
+        public static string FileRenameProgress_Renaming {
+            get {
+                return ResourceManager.GetString("FileRenameProgress_Renaming", resourceCulture);
+            }
+        }
+
         public static string Menu_App {
             get {
                 return ResourceManager.GetString("Menu_App", resourceCulture);
