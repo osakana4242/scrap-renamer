@@ -199,6 +199,10 @@
     <value>親子関係にあるパスの同時操作は対応していません。子: {0}</value>
   </data>
 
+  <data name="Error_DestinationConflict" xml:space="preserve">
+    <value>{0}:{1} とリネーム先が衝突しています</value>
+  </data>
+
   <data name="DropFilesHere" xml:space="preserve">
     <value>ここにファイルをドロップ</value>
   </data>

@@ -203,6 +203,10 @@ Details:
     <value>Simultaneous operations on parent and child paths are not supported. Child: {0}</value>
   </data>
 
+  <data name="Error_DestinationConflict" xml:space="preserve">
+    <value>Rename destination conflicts with {0}:{1}.</value>
+  </data>
+
   <data name="DropFilesHere" xml:space="preserve">
     <value>Drop files here</value>
   </data>

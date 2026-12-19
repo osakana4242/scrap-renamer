@@ -142,6 +142,12 @@ namespace ScrapRenamer.Localization.Strings {
             }
         }
 
+        public static string Error_DestinationConflict {
+            get {
+                return ResourceManager.GetString("Error_DestinationConflict", resourceCulture);
+            }
+        }
+
         public static string Error_DestinationDirectoryExists {
             get {
                 return ResourceManager.GetString("Error_DestinationDirectoryExists", resourceCulture);

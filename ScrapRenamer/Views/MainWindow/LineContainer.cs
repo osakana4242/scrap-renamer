@@ -201,9 +201,11 @@ class LineContainer {
 				line.processed = true;
 
 				if (_afterPathDict.TryGetValue(nextPath, out var otherItem)) {
-					line.Error = $"{otherItem.index}: {otherItem.before} とリネーム先が衝突";
+					// line.Error = $"{otherItem.index}: {otherItem.before} とリネーム先が衝突";
+					line.Error = string.Format(Localization.Strings.Strings.Error_DestinationConflict, otherItem.index, otherItem.before);
 					var otherLine = GetLine(otherItem);
-					otherLine.Error = $"{item.index}: {item.before} とリネーム先が衝突";
+					// otherLine.Error = $"{item.index}: {item.before} とリネーム先が衝突";
+					otherLine.Error = string.Format(Localization.Strings.Strings.Error_DestinationConflict, item.index, item.before);
 					continue;
 				}
 				if (line.isDirectory) {
