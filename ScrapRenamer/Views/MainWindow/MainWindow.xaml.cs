@@ -550,15 +550,32 @@ public partial class MainWindow : Window {
 				{
 					var p = CreateParagraph();
 					p.Foreground = Brushes.Red;
-					var s = $"⛔{errorLines.Count} 件のリネームに失敗しました";
+					// $"⛔{errorLines.Count} 件のリネームに失敗しました";
+					var s = string.Format(
+						Localization.Strings.Strings.RenameErrorDiloag_Summary,
+						errorLines.Count);
 					p.Inlines.Add(new Run(s));
 					doc.Blocks.Add(p);
 				}
 
 				foreach (var line in errorLines) {
-					AddParagraph(doc, $"行 {line.index}: ⛔失敗 {System.IO.Path.GetFileName(line.elem.origPath)} → {line.elem.editedLine}");
-					AddParagraph(doc, $"フルパス: {line.elem.origPath}");
-					AddParagraph(doc, $"理由: {line.elem.Error}");
+					// AddParagraph(doc, $"行 {line.index}: ⛔失敗 {System.IO.Path.GetFileName(line.elem.origPath)} → {line.elem.editedLine}");
+					AddParagraph(doc, string.Format(
+						Localization.Strings.Strings.RenameErrorDiloag_Line,
+						line.index,
+						System.IO.Path.GetFileName(line.elem.origPath),
+						line.elem.editedLine));
+
+					// AddParagraph(doc, $"フルパス: {line.elem.origPath}");
+					AddParagraph(doc, string.Format(
+						Localization.Strings.Strings.RenameErrorDiloag_FullPath,
+						line.elem.origPath));
+
+					// AddParagraph(doc, $"理由: {line.elem.Error}");
+					AddParagraph(doc, string.Format(
+						Localization.Strings.Strings.RenameErrorDiloag_Reason,
+						line.elem.Error));
+
 					AddParagraph(doc, $"");
 				}
 				AddParagraph(doc, "");

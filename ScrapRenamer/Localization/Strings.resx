@@ -207,6 +207,22 @@ Details:
     <value>Rename destination conflicts with {0}:{1}.</value>
   </data>
 
+  <data name="RenameErrorDiloag_Summary" xml:space="preserve">
+    <value>⛔Failed to rename {0} item(s).</value>
+  </data>
+
+  <data name="RenameErrorDiloag_Line" xml:space="preserve">
+    <value>Line {0}: ⛔Failed {1} → {2}</value>
+  </data>
+
+  <data name="RenameErrorDiloag_FullPath" xml:space="preserve">
+    <value>Full Path: {0}</value>
+  </data>
+
+  <data name="RenameErrorDiloag_Reason" xml:space="preserve">
+    <value>Reason: {0}</value>
+  </data>
+
   <data name="DropFilesHere" xml:space="preserve">
     <value>Drop files here</value>
   </data>

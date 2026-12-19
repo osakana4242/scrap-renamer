@@ -203,6 +203,22 @@
     <value>{0}:{1} とリネーム先が衝突しています</value>
   </data>
 
+  <data name="RenameErrorDiloag_Summary" xml:space="preserve">
+    <value>⛔{errorLines.Count} 件のリネームに失敗しました</value>
+  </data>
+
+  <data name="RenameErrorDiloag_Line" xml:space="preserve">
+    <value>行 {0}: ⛔失敗 {1} → {2}</value>
+  </data>
+
+  <data name="RenameErrorDiloag_FullPath" xml:space="preserve">
+    <value>フルパス: {0}</value>
+  </data>
+
+  <data name="RenameErrorDiloag_Reason" xml:space="preserve">
+    <value>理由: {0}</value>
+  </data>
+
   <data name="DropFilesHere" xml:space="preserve">
     <value>ここにファイルをドロップ</value>
   </data>
