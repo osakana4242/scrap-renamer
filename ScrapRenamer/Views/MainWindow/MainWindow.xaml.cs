@@ -10,7 +10,6 @@ using Microsoft.Web.WebView2.Core;
 using ScrapRenamer.Common;
 using ScrapRenamer.Lib.MiniJSON;
 using ScrapRenamer.Views.ProgressWindow;
-using ProgressWindowRoot = ScrapRenamer.Views.ProgressWindow.ProgressWindow;
 
 namespace ScrapRenamer.Views.MainWindow;
 
@@ -35,7 +34,6 @@ public partial class MainWindow : Window {
 	// 起動一発目のファイルオープン
 	bool _needsStartupFileOpen;
 	State _state;
-
 
 
 	internal LineContainer LineContainer => _lineContainer;
@@ -144,25 +142,22 @@ public partial class MainWindow : Window {
 			Drop += OnDrop;
 
 			UpdateVisibility(false);
-
-			ProgressReport report = new ProgressReport();
-			report.SetFormat(Localization.Strings.Strings.Startup_Preparing);
-			using var cts = new CancellationTokenSource();
-			var ct = cts.Token;
-			var preparationTask = CreateEditorView(ct);
+			using var context = new ProgressContext(this);
+			context.report.SetFormat(Localization.Strings.Strings.Startup_Preparing);
+			var preparationTask = CreateEditorView(context.cts.Token);
 // #if DEBUG
 //			// ロード中にファイルがドロップされたときの挙動確認のために、
 //			// ロード時間を遅延させる
-//			preparationTask = Task.WhenAll(preparationTask, Task.Delay(5000, ct));
+//			preparationTask = Task.WhenAll(preparationTask, Task.Delay(5000, context.cts.Token));
 // #endif
 			while (!preparationTask.IsCompleted) {
-				await Task.Delay(100, ct);
+				await Task.Delay(100, context.cts.Token);
 				if (0 < _startupPaths.Length) {
 					// ロード中にファイルがドロップされた場合は
 					// 「ここにファイルをドロップ」の受付をやめて、
 					// プログレスウィンドウを出す
 					try {
-						await ProgressWindowRoot.Show(this, preparationTask, report, cts);
+						await context.Show(preparationTask);
 					} catch (OperationCanceledException) {
 						// 起動をキャンセルされたら終了するしかない
 						Quit();
@@ -426,9 +421,7 @@ public partial class MainWindow : Window {
 		SetState(State.FilelistLoading);
 		UpdateVisibility(false);
 
-		ProgressReport report = new ProgressReport();
-		using var cts = new CancellationTokenSource();
-		var token = cts.Token;
+		using var context = new ProgressContext(this);
 
 		Task<List<Line>> task;
 		if (files.Length == 1 && Directory.Exists(files[0])) {
@@ -453,13 +446,13 @@ public partial class MainWindow : Window {
 			case DirectorySearchConfirmWindow.Result.CurrentDirectory:
 				task = Task.Run<List<Line>>(() => {
 					List<string> files3 = Directory.GetFileSystemEntries(rootDirectory).ToList();
-					return GetLines(files3, report, token);
+					return GetLines(files3, context.report, context.cts.Token);
 				});
 				break;
 			case DirectorySearchConfirmWindow.Result.IncludeSubdirectories:
 				task = Task.Run<List<Line>>(() => {
-					List<string> files2 = SearchDirectory(rootDirectory, report, token);
-					return GetLines(files2, report, token);
+					List<string> files2 = SearchDirectory(rootDirectory, context.report, context.cts.Token);
+					return GetLines(files2, context.report, context.cts.Token);
 				});
 				break;
 			default:
@@ -467,12 +460,12 @@ public partial class MainWindow : Window {
 			}
 		} else {
 			task = Task.Run(() => {
-				return GetLines(files, report, token);
+				return GetLines(files, context.report, context.cts.Token);
 			});
 		}
 
 		try {
-			var lines = await ProgressWindowRoot.Show(this, task, report, cts);
+			var lines = await context.Show(task);
 
 			if (Settings.Instance.sortOnAdd.Value) {
 				_lineContainer.Sort(Settings.Instance.sortType.Value);
@@ -529,23 +522,11 @@ public partial class MainWindow : Window {
 		await SyncTextFromEditorAsync();
 
 		try {
-			var report = new ProgressReport();
-			using var cts = new CancellationTokenSource();
-			var token = cts.Token;
-
-			var task = Task.Run(() => {
-				_lineContainer.Apply(report, token);
+			using var context = new ProgressContext(this);
+			var task = Task.Run(async () => {
+				await _lineContainer.Apply(context);
 			});
-			await ProgressWindowRoot.Show(this, task, report, cts);
-
-			if (Settings.Instance.sortOnAdd.Value) {
-				_lineContainer.Sort(Settings.Instance.sortType.Value);
-			}
-
-			_editor.SetLines();
-			UpdateVisibility(false);
-			SetState(State.Ready);
-			EditorView.Focus();
+			await context.Show(task);
 		} catch (OperationCanceledException) {
 			// キャンセルはスルー
 		} catch (Exception ex) {
@@ -555,13 +536,7 @@ public partial class MainWindow : Window {
 				Owner = this
 			};
 			resultWnd.ShowDialog();
-		} finally {
-			SetState(State.Ready);
 		}
-
-
-
-
 
 		var lines = _lineContainer.Lines.
 			Select((elem, i) => new {index = i, elem}).

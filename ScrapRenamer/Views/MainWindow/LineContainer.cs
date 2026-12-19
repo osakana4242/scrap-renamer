@@ -91,9 +91,9 @@ class LineContainer {
 	}
 
 	// リネーム実行
-	public void Apply(ProgressReport report, CancellationToken ct) {
-		var context = new RenameContext(this, report, ct);
-		context.Apply();
+	public async Task Apply(ProgressContext context) {
+		var renameContext = new RenameContext(this, context);
+		await renameContext.Apply();
 	}
 
 	// リネームのパターン
@@ -134,33 +134,36 @@ class LineContainer {
 		readonly Dictionary<string, WorkItem> _beforePathDict = new();
 		readonly Dictionary<string, WorkItem> _afterPathDict = new();
 		readonly LineContainer _owner;
-		readonly ProgressReport _report;
-		readonly CancellationToken _ct;
+		readonly ProgressContext _context;
 
 		OverwriteWindowResult? _lastOverwriteWindowResult;
+
+		// 直前のエラー文言
+		string _lastError = "";
 
 		IReadOnlyList<Line> Lines => _owner.Lines;
 
 
-		public RenameContext(LineContainer owner, ProgressReport report, CancellationToken ct) {
+
+
+		public RenameContext(LineContainer owner, ProgressContext context) {
 			_owner = owner;
-			_report = report;
-			_ct = ct;
+			_context = context;
 		}
 
-		public void Apply() {
+		public async Task Apply() {
 			Debug.WriteLine("Apply");
-			_report.SetFormat(Localization.Strings.Strings.FileRenameProgress_Renaming, 0, 0);
+			_context.report.SetFormat(Localization.Strings.Strings.FileRenameProgress_Renaming, 0, 0);
 
 			// リネーム対象の選別
 			BuildWorkList();
 
 			// _workList を処理する
 			// Chain を片付ける
-			_report.SetFormat(Localization.Strings.Strings.FileRenameProgress_Renaming, 0, _workList.Count);
-			ProcessChain();
+			_context.report.SetFormat(Localization.Strings.Strings.FileRenameProgress_Renaming, 0, _workList.Count);
+			await ProcessChain();
 			// 残りは Cycle
-			ProcessCycle();
+			await ProcessCycle();
 		}
 
 		void RemoveWorkItem(WorkItem item) {
@@ -226,7 +229,7 @@ class LineContainer {
 			}
 		}
 
-		void ProcessChain() {
+		async Task ProcessChain() {
 			List<WorkItem> chainList = new();
 			WorkItem? chainFirst;
 			while ((chainFirst = FindChainFirst()) != null) {
@@ -237,21 +240,21 @@ class LineContainer {
 					chainList.Add(item2);
 					item1 = item2;
 				}
-				string preError = "";
+				_lastError = "";
 				for (int j = chainList.Count - 1; 0 <= j; j--) {
 					// キャンセルチェック
-					if (_ct.IsCancellationRequested)
+					if (_context.cts.IsCancellationRequested)
 						throw new OperationCanceledException();
 					// 進捗更新
-					_report.progressCount = _report.progressMax - _workList.Count;
+					_context.report.progressCount = _context.report.progressMax - _workList.Count;
 					// リネーム実行
 					var item = chainList[j];
-					RenameItem(item, ref preError);
+					await RenameItem(item);
 				}
 			}
 		}
 
-		void ProcessCycle() {
+		async Task ProcessCycle() {
 			List<WorkItem> cycleList = new();
 			HashSet<string> visited = new();
 			while (0 < _workList.Count) {
@@ -276,10 +279,10 @@ class LineContainer {
 				cycleList.RemoveAt(cycleList.Count - 1);
 
 				// キャンセルチェック
-				if (_ct.IsCancellationRequested)
+				if (_context.cts.IsCancellationRequested)
 					throw new OperationCanceledException();
 				// 進捗更新
-				_report.progressCount = _report.progressMax - _workList.Count;
+				_context.report.progressCount = _context.report.progressMax - _workList.Count;
 
 				// 工程を2つに分割する
 				// 1. 最初に一時的なパスに変更
@@ -292,18 +295,18 @@ class LineContainer {
 				var lastTmpToAfter = new WorkItem(last.index, tmpPath, last.after);
 				RemoveWorkItem(last);
 
-				var preError = "";
+				_lastError = "";
 
-				RenameItem(lastBeforeToTmp, ref preError);
+				await RenameItem(lastBeforeToTmp);
 				for (int j = cycleList.Count - 1; 0 <= j; j--) {
 					var item = cycleList[j];
-					RenameItem(item, ref preError);
+					await RenameItem(item);
 				}
-				RenameItem(lastTmpToAfter, ref preError);
+				await RenameItem(lastTmpToAfter);
 			}
 		}
 
-		void RenameItem(WorkItem item, ref string preError) {
+		async Task RenameItem(WorkItem item) {
 			// 想定できるエラー
 			// - before が存在しない
 			// - before がロックされている
@@ -312,9 +315,9 @@ class LineContainer {
 			var line = GetLine(item);
 			try {
 				if (line.Error != "") {
-					preError = line.Error;
-				} else if (preError != "") {
-					line.Error = preError;
+					_lastError = line.Error;
+				} else if (_lastError != "") {
+					line.Error = _lastError;
 				} else {
 					Debug.WriteLine($"Move, '{item.before}' to '{item.after}'");
 
@@ -348,12 +351,14 @@ class LineContainer {
 								// 前回の結果を流用する
 								break;
 							default:
-								// ユーザーに対応方法を確認する
-								var window = new OverwriteWindow.OverwriteWindow() {
-									Owner = App.Current.MainWindow,
-								};
-								window.ShowDialog();
-								_lastOverwriteWindowResult = window.Result;
+								await _context.InvokeAsync(() => {
+									// ユーザーに対応方法を確認する
+									var window = new OverwriteWindow.OverwriteWindow() {
+										Owner = _context.FrontWindow,
+									};
+									window.ShowDialog();
+									_lastOverwriteWindowResult = window.Result;
+								});
 								break;
 							}
 
@@ -424,7 +429,7 @@ class LineContainer {
 				}
 
 				// preError = $"{line.origPath} の移動失敗に引きずられて失敗しました";
-				preError = string.Format(Localization.Strings.Strings.Error_AnotherPathMoveErrorChained, line.origPath);
+				_lastError = string.Format(Localization.Strings.Strings.Error_AnotherPathMoveErrorChained, line.origPath);
 				Debug.WriteLine($"ex: {ex}, before: {item.before}, after: {item.after}");
 			} finally {
 				RemoveWorkItem(item);
