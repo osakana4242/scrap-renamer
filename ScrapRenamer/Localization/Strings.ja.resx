@@ -358,4 +358,8 @@
     <value>キャンセル</value>
   </data>
 
+  <data name="ProgressWindow_Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+
 </root>

@@ -388,6 +388,12 @@ namespace ScrapRenamer.Localization.Strings {
             }
         }
 
+        public static string ProgressWindow_Cancel {
+            get {
+                return ResourceManager.GetString("ProgressWindow_Cancel", resourceCulture);
+            }
+        }
+
         public static string RenameErrorDiloag_Line {
             get {
                 return ResourceManager.GetString("RenameErrorDiloag_Line", resourceCulture);

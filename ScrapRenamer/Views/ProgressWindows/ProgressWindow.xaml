@@ -23,7 +23,7 @@
 
 		<Button
 			Grid.Row="1"
-			Content="キャンセル"
+			Content="{x:Static res:Strings.ProgressWindow_Cancel}"
 			Margin="0,12,0,0"
 			HorizontalAlignment="Center"
 			Click="OnCancelClick" />

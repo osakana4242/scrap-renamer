@@ -366,4 +366,8 @@ Rename:
     <value>Cancel</value>
   </data>
 
+  <data name="ProgressWindow_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+
 </root>
