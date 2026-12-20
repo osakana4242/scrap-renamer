@@ -417,54 +417,54 @@ public partial class MainWindow : Window {
 			return;
 		}
 
-		_needsStartupFileOpen = false;
-		SetState(State.FilelistLoading);
-		UpdateVisibility(false);
-
-		using var context = new ProgressContext(this);
-
-		Task<List<Line>> task;
-		if (files.Length == 1 && Directory.Exists(files[0])) {
-			// ディレクトリひとつのときは中を掘る
-			var rootDirectory = files[0];
-
-			// サブディレクトリが含まれるときはそれ以下を掘るか確認する
-			var firstSubDirectory = Directory.EnumerateDirectories(rootDirectory).FirstOrDefault();
-			var result = DirectorySearchConfirmWindow.Result.CurrentDirectory;
-			if (null != firstSubDirectory) {
-				var message = string.Format(Localization.Strings.Strings.DirectorySearchConfirmWindow_Message, rootDirectory);
-				var confirmWnd = new DirectorySearchConfirmWindow(message) {
-					Owner = this,
-				};
-				confirmWnd.ShowDialog();
-				result = confirmWnd.GetResult();
-			}
-			if (result == DirectorySearchConfirmWindow.Result.Cancel) {
-				return;
-			}
-			switch (result) {
-			case DirectorySearchConfirmWindow.Result.CurrentDirectory:
-				task = Task.Run<List<Line>>(() => {
-					List<string> files3 = Directory.GetFileSystemEntries(rootDirectory).ToList();
-					return GetLines(files3, context.report, context.cts.Token);
-				});
-				break;
-			case DirectorySearchConfirmWindow.Result.IncludeSubdirectories:
-				task = Task.Run<List<Line>>(() => {
-					List<string> files2 = SearchDirectory(rootDirectory, context.report, context.cts.Token);
-					return GetLines(files2, context.report, context.cts.Token);
-				});
-				break;
-			default:
-				throw new NotSupportedException($"result: {result}");
-			}
-		} else {
-			task = Task.Run(() => {
-				return GetLines(files, context.report, context.cts.Token);
-			});
-		}
-
 		try {
+			SetState(State.FilelistLoading);
+			_needsStartupFileOpen = false;
+			UpdateVisibility(false);
+
+			using var context = new ProgressContext(this);
+
+			Task<List<Line>> task;
+			if (files.Length == 1 && Directory.Exists(files[0])) {
+				// ディレクトリひとつのときは中を掘る
+				var rootDirectory = files[0];
+
+				// サブディレクトリが含まれるときはそれ以下を掘るか確認する
+				var firstSubDirectory = Directory.EnumerateDirectories(rootDirectory).FirstOrDefault();
+				var result = DirectorySearchConfirmWindow.Result.CurrentDirectory;
+				if (null != firstSubDirectory) {
+					var message = string.Format(Localization.Strings.Strings.DirectorySearchConfirmWindow_Message, rootDirectory);
+					var confirmWnd = new DirectorySearchConfirmWindow(message) {
+						Owner = this,
+					};
+					confirmWnd.ShowDialog();
+					result = confirmWnd.GetResult();
+				}
+				if (result == DirectorySearchConfirmWindow.Result.Cancel) {
+					return;
+				}
+				switch (result) {
+				case DirectorySearchConfirmWindow.Result.CurrentDirectory:
+					task = Task.Run<List<Line>>(() => {
+						List<string> files3 = Directory.GetFileSystemEntries(rootDirectory).ToList();
+						return GetLines(files3, context.report, context.cts.Token);
+					});
+					break;
+				case DirectorySearchConfirmWindow.Result.IncludeSubdirectories:
+					task = Task.Run<List<Line>>(() => {
+						List<string> files2 = SearchDirectory(rootDirectory, context.report, context.cts.Token);
+						return GetLines(files2, context.report, context.cts.Token);
+					});
+					break;
+				default:
+					throw new NotSupportedException($"result: {result}");
+				}
+			} else {
+				task = Task.Run(() => {
+					return GetLines(files, context.report, context.cts.Token);
+				});
+			}
+
 			var lines = await context.Show(task);
 
 			if (Settings.Instance.sortOnAdd.Value) {
