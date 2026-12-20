@@ -346,6 +346,48 @@ namespace ScrapRenamer.Localization.Strings {
             }
         }
 
+        public static string OverwriteWindow_Cancel {
+            get {
+                return ResourceManager.GetString("OverwriteWindow_Cancel", resourceCulture);
+            }
+        }
+
+        public static string OverwriteWindow_Message {
+            get {
+                return ResourceManager.GetString("OverwriteWindow_Message", resourceCulture);
+            }
+        }
+
+        public static string OverwriteWindow_Overwrite {
+            get {
+                return ResourceManager.GetString("OverwriteWindow_Overwrite", resourceCulture);
+            }
+        }
+
+        public static string OverwriteWindow_OverwriteAll {
+            get {
+                return ResourceManager.GetString("OverwriteWindow_OverwriteAll", resourceCulture);
+            }
+        }
+
+        public static string OverwriteWindow_Skip {
+            get {
+                return ResourceManager.GetString("OverwriteWindow_Skip", resourceCulture);
+            }
+        }
+
+        public static string OverwriteWindow_SkipAll {
+            get {
+                return ResourceManager.GetString("OverwriteWindow_SkipAll", resourceCulture);
+            }
+        }
+
+        public static string OverwriteWindow_Title {
+            get {
+                return ResourceManager.GetString("OverwriteWindow_Title", resourceCulture);
+            }
+        }
+
         public static string RenameErrorDiloag_FullPath {
             get {
                 return ResourceManager.GetString("RenameErrorDiloag_FullPath", resourceCulture);

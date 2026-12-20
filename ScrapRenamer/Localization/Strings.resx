@@ -333,4 +333,34 @@ Directory: {0}</value>
     <value>Include subdirectories</value>
   </data>
 
+  <data name="OverwriteWindow_Title" xml:space="preserve">
+    <value>File Conflict</value>
+  </data>
+
+  <data name="OverwriteWindow_Message" xml:space="preserve">
+    <value>A file with the same name already exists at the rename destination.
+
+Do you want to overwrite this file?</value>
+  </data>
+
+  <data name="OverwriteWindow_Overwrite" xml:space="preserve">
+    <value>Overwrite</value>
+  </data>
+
+  <data name="OverwriteWindow_OverwriteAll" xml:space="preserve">
+    <value>Overwrite All</value>
+  </data>
+
+  <data name="OverwriteWindow_Skip" xml:space="preserve">
+    <value>Skip</value>
+  </data>
+
+  <data name="OverwriteWindow_SkipAll" xml:space="preserve">
+    <value>Skip All</value>
+  </data>
+
+  <data name="OverwriteWindow_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+
 </root>
