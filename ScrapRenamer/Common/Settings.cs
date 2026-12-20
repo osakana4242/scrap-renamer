@@ -3,7 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows.Media;
 using ScrapRenamer.Lib.MiniJSON;
-using ScrapRenamer.Views.MainWindow;
+using ScrapRenamer.Views.MainWindows;
 
 namespace ScrapRenamer.Common;
 

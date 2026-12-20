@@ -1,7 +1,7 @@
 ﻿using System.Globalization;
 using System.Windows;
 using ScrapRenamer.Common;
-using ScrapRenamer.Views.MainWindow;
+using ScrapRenamer.Views.MainWindows;
 
 namespace ScrapRenamer;
 

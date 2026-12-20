@@ -28,12 +28,12 @@
 		<Resource Include="AppIcon\AppIcon_x32.png" />
 
 		<!-- Editor は通常時は dev からコピー -->
-		<Content Include="Views\MainWindow\Editor\dev\**"
+		<Content Include="Views\MainWindows\Editor\dev\**"
 			CopyToOutputDirectory="PreserveNewest"
 			CopyToPublishDirectory="Never"
 			TargetPath="bin\Editor\%(RecursiveDir)%(Filename)%(Extension)" />
 		<!-- Publish 時は min からコピー -->
-		<Content Include="Views\MainWindow\Editor\min\**"
+		<Content Include="Views\MainWindows\Editor\min\**"
 			CopyToOutputDirectory="Never"
 			CopyToPublishDirectory="PreserveNewest"
 			TargetPath="bin\Editor\%(RecursiveDir)%(Filename)%(Extension)" />
@@ -59,7 +59,7 @@
 	<Target Name="BuildEditor" BeforeTargets="Publish">
 		<Exec
 			Command="npm run build"
-			WorkingDirectory="$(ProjectDir)\Views\MainWindow\Editor" />
+			WorkingDirectory="$(ProjectDir)\Views\MainWindows\Editor" />
 	</Target>
 
 	<!--
