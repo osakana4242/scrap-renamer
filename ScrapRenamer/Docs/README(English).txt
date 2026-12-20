@@ -53,6 +53,10 @@ See `LICENSE.txt` for details.
 
 ## Changelog
 
+### v1.2.0
+
+* Added a progress indicator when renaming files.
+
 ### v1.1.1
 
 * Fixed a bug where dropping files while the application was preparing to start prevented the editor screen from being displayed.
