@@ -334,12 +334,16 @@ Directory: {0}</value>
   </data>
 
   <data name="OverwriteWindow_Message" xml:space="preserve">
-    <value>A file with the same name already exists at the rename destination.
+    <value>A file with the same name already exists at the destination.
 
-Do you want to overwrite this file?
+Do you want to overwrite it?
 
-File Path:
-{0}</value>
+File to be overwritten:
+  {0}
+
+Rename:
+  {1} →
+  {2}</value>
   </data>
 
   <data name="OverwriteWindow_Overwrite" xml:space="preserve">

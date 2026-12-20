@@ -6,12 +6,14 @@ using ScrapRenamer.Common;
 public partial class OverwriteWindow : Window {
 	public OverwriteWindowResult Result { get; private set; }
 
-	public OverwriteWindow(string filePath) {
+	public OverwriteWindow(string overwritePath, string beforeFilePath, string afterFilePath) {
 		InitializeComponent();
 		ThemeManager.Add(this);
 		MessageTextBox.Text = string.Format(
 			ScrapRenamer.Localization.Strings.Strings.OverwriteWindow_Message,
-			filePath);
+			overwritePath,
+			beforeFilePath,
+			afterFilePath);
 	}
 	protected override void OnContentRendered(EventArgs e) {
 		base.OnContentRendered(e);
