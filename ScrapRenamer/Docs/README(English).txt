@@ -56,6 +56,7 @@ See `LICENSE.txt` for details.
 ### v1.2.0
 
 * Added a progress indicator when renaming files.
+* Improved error messages and confirmation dialogs, and added English localization.
 
 ### v1.1.1
 
