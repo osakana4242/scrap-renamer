@@ -355,7 +355,7 @@ class LineContainer {
 							default:
 								await _context.InvokeAsync(() => {
 									// ユーザーに対応方法を確認する
-									var window = new OverwriteWindow.OverwriteWindow() {
+									var window = new OverwriteWindow.OverwriteWindow(item.after) {
 										Owner = _context.FrontWindow,
 									};
 									window.ShowDialog();

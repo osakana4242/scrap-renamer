@@ -1,4 +1,5 @@
-﻿<Window x:Class="ScrapRenamer.Views.OverwriteWindow.OverwriteWindow"
+﻿
+<Window x:Class="ScrapRenamer.Views.OverwriteWindow.OverwriteWindow"
 		xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 		xmlns:res="clr-namespace:ScrapRenamer.Localization.Strings"
@@ -19,10 +20,12 @@
 			<RowDefinition Height="Auto"/>
 		</Grid.RowDefinitions>
 
-		<TextBlock
-			Grid.Row="0"
-			TextWrapping="Wrap"
-			Text="{x:Static res:Strings.OverwriteWindow_Message}"/>
+		<StackPanel Grid.Row="0">
+			<TextBox x:Name="MessageTextBox"
+				Text=""
+				IsReadOnly="True"
+				TextWrapping="Wrap"/>
+		</StackPanel>
 
 		<Grid
 			Grid.Row="1"
@@ -85,4 +88,3 @@
 	</Grid>
 
 </Window>
-

@@ -332,7 +332,10 @@
   <data name="OverwriteWindow_Message" xml:space="preserve">
     <value>リネーム先に同名のファイルが存在します。
 
-このファイルを上書きしますか？</value>
+このファイルを上書きしますか？
+
+ファイルパス:
+{0}</value>
   </data>
 
   <data name="OverwriteWindow_Overwrite" xml:space="preserve">
