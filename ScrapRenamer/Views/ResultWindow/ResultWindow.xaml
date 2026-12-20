@@ -5,10 +5,10 @@
 	xmlns:res="clr-namespace:ScrapRenamer.Localization.Strings"
 	Icon="pack://application:,,,/AppIcon/AppIcon.ico"
 	Title="{x:Static res:Strings.AppName}"
-    Width="320"
-    Height="320"
-    MinWidth="100"
-    MinHeight="200"
+	Width="480"
+	Height="480"
+	MinWidth="100"
+	MinHeight="200"
 	ResizeMode="CanResize"
 	ShowInTaskbar="False"
 	WindowStartupLocation="CenterOwner">
@@ -22,46 +22,12 @@
 		</Grid.RowDefinitions>
 
 		<!-- テキスト -->
-		<RichTextBox
-			x:Name="ResultTextBox"
+		<TextBox x:Name="ResultTextBox"
 			Grid.Row="0"
+			Text=""
 			IsReadOnly="True"
-			VerticalScrollBarVisibility="Auto"
-			HorizontalScrollBarVisibility="Auto"
-			>
-			<FlowDocument>
-				<Paragraph>
-					HogeHoge
-					Fuga<Bold>Fuga</Bold>
-					PiyoPiyo
-				</Paragraph>
-				<Paragraph>
-					HogeHoge
-					Fuga<Bold>Fuga</Bold>
-					PiyoPiyo
-				</Paragraph>
-				<Paragraph>
-					HogeHoge
-					Fuga<Bold>Fuga</Bold>
-					PiyoPiyo
-				</Paragraph>
-				<Paragraph>
-					HogeHoge
-					Fuga<Bold>Fuga</Bold>
-					PiyoPiyo
-				</Paragraph>
-				<Paragraph>
-					HogeHoge
-					Fuga<Bold>Fuga</Bold>
-					PiyoPiyo
-				</Paragraph>
-				<Paragraph>
-					HogeHoge
-					Fuga<Bold>Fuga</Bold>
-					PiyoPiyo
-				</Paragraph>
-			</FlowDocument>
-		</RichTextBox>
+			TextWrapping="Wrap"
+			VerticalScrollBarVisibility="Auto"/>
 
 		<!-- ボタン -->
 		<StackPanel

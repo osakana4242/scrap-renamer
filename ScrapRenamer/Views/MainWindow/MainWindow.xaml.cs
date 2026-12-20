@@ -544,58 +544,35 @@ public partial class MainWindow : Window {
 		var errorLines = lines.Where(i => "" != i.elem.Error).ToList();
 		var successLines = lines.Where(i => "" == i.elem.Error).ToList();
 		if (0 < errorLines.Count) {
-			var doc = new FlowDocument();
+			var sb = new System.Text.StringBuilder();
 
 			if (0 < errorLines.Count) {
 				{
-					var p = CreateParagraph();
-					p.Foreground = Brushes.Red;
 					// $"⛔{errorLines.Count} 件のリネームに失敗しました";
-					var s = string.Format(
+					sb.AppendLine(string.Format(
 						Localization.Strings.Strings.RenameErrorDiloag_Summary,
-						errorLines.Count);
-					p.Inlines.Add(new Run(s));
-					doc.Blocks.Add(p);
+						errorLines.Count));
+					sb.AppendLine();
 				}
 
 				foreach (var line in errorLines) {
-					// AddParagraph(doc, $"行 {line.index}: ⛔失敗 {System.IO.Path.GetFileName(line.elem.origPath)} → {line.elem.editedLine}");
-					AddParagraph(doc, string.Format(
+					// 行: {0}
+					// 理由: {1}
+					// 変更内容:
+					//   {2} →
+					//   {3}
+					sb.AppendLine(string.Format(
 						Localization.Strings.Strings.RenameErrorDiloag_Line,
-						line.index,
-						System.IO.Path.GetFileName(line.elem.origPath),
-						line.elem.editedLine));
-
-					// AddParagraph(doc, $"フルパス: {line.elem.origPath}");
-					AddParagraph(doc, string.Format(
-						Localization.Strings.Strings.RenameErrorDiloag_FullPath,
+						line.index + 1,
+						line.elem.Error,
+						line.elem.OrigLine,
+						line.elem.editedLine,
 						line.elem.origPath));
-
-					// AddParagraph(doc, $"理由: {line.elem.Error}");
-					AddParagraph(doc, string.Format(
-						Localization.Strings.Strings.RenameErrorDiloag_Reason,
-						line.elem.Error));
-
-					AddParagraph(doc, $"");
+					sb.AppendLine();
 				}
-				AddParagraph(doc, "");
 			}
 
-			// {
-			// 	var p = CreateParagraph();
-			// 	var s = $"✅成功 {successLines.Count} 件";
-			// 	p.Inlines.Add(new Run(s));
-			// 	doc.Blocks.Add(p);
-			// }
-
-			// foreach (var line in successLines) {
-
-			// 	AddParagraph(doc, $"行 {line.index}: ✅成功 {System.IO.Path.GetFileName(line.elem.origPath)} → {line.elem.editedLine}");
-			// }
-
-			AddParagraph(doc, "");
-
-			var window = new ResultWindow.ResultWindow(doc) {
+			var window = new ResultWindow.ResultWindow(sb.ToString()) {
 				Owner = this
 			};
 			window.ShowDialog();

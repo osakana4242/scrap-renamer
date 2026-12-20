@@ -388,21 +388,9 @@ namespace ScrapRenamer.Localization.Strings {
             }
         }
 
-        public static string RenameErrorDiloag_FullPath {
-            get {
-                return ResourceManager.GetString("RenameErrorDiloag_FullPath", resourceCulture);
-            }
-        }
-
         public static string RenameErrorDiloag_Line {
             get {
                 return ResourceManager.GetString("RenameErrorDiloag_Line", resourceCulture);
-            }
-        }
-
-        public static string RenameErrorDiloag_Reason {
-            get {
-                return ResourceManager.GetString("RenameErrorDiloag_Reason", resourceCulture);
             }
         }
 

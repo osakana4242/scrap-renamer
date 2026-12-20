@@ -200,23 +200,19 @@
   </data>
 
   <data name="Error_DestinationConflict" xml:space="preserve">
-    <value>{0}:{1} とリネーム先が衝突しています</value>
+    <value>リネーム先が衝突しています。衝突した行: {0}</value>
   </data>
 
   <data name="RenameErrorDiloag_Summary" xml:space="preserve">
-    <value>⛔{errorLines.Count} 件のリネームに失敗しました</value>
+    <value>{0} 件のリネームに失敗しました</value>
   </data>
 
   <data name="RenameErrorDiloag_Line" xml:space="preserve">
-    <value>行 {0}: ⛔失敗 {1} → {2}</value>
-  </data>
-
-  <data name="RenameErrorDiloag_FullPath" xml:space="preserve">
-    <value>フルパス: {0}</value>
-  </data>
-
-  <data name="RenameErrorDiloag_Reason" xml:space="preserve">
-    <value>理由: {0}</value>
+    <value>行: {0}
+理由: {1}
+変更内容:
+  {2} →
+  {3}</value>
   </data>
 
   <data name="DropFilesHere" xml:space="preserve">
