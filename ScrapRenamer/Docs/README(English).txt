@@ -55,8 +55,14 @@ See `LICENSE.txt` for details.
 
 ### v1.2.0
 
-* Added a progress indicator when renaming files.
-* Improved error messages and confirmation dialogs, and added English localization.
+#### Added and Improved
+
+* Added a progress indicator during the renaming process.
+* Improved the wording of error messages and confirmation dialogs, and added English translations where they were missing.
+
+#### Bug Fixes
+
+* Fixed an issue where canceling the directory loading mode selection dialog prevented further operations.
 
 ### v1.1.1
 
